@@ -10,10 +10,12 @@ from __future__ import annotations
 
 from typing import Any
 
+import probatio
 import pytest
 from homeassistant.config_entries import SOURCE_USER
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType, InvalidData
+from homeassistant.helpers import config_validation as cv
 from modbus_connection import (
     ModbusConnectionError,
     ModbusExceptionError,
@@ -74,6 +76,26 @@ async def _start(hass: HomeAssistant, step: str) -> str:
     assert result["type"] is FlowResultType.FORM
     assert result["step_id"] == step
     return result["flow_id"]
+
+
+@pytest.mark.parametrize("step", ["tcp", "serial"])
+async def test_form_schema_serializes(hass: HomeAssistant, step: str) -> None:
+    """The shown form's schema must serialize to a frontend field list.
+
+    The HTTP layer serializes data_schema with cv.custom_serializer when the
+    form is rendered; an unserializable validator (e.g. probatio.Check) crashes
+    the request there even though async_configure never notices.
+    """
+    result = await hass.config_entries.flow.async_init(
+        DOMAIN, context={"source": SOURCE_USER}
+    )
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {"next_step_id": step}
+    )
+    assert result["type"] is FlowResultType.FORM
+    probatio.to_field_list(
+        result["data_schema"], custom_serializer=cv.custom_serializer
+    )
 
 
 async def test_full_flow_tcp(hass: HomeAssistant) -> None:
