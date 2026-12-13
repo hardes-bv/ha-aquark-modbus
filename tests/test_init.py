@@ -126,6 +126,7 @@ async def test_coordinator_reads_model(
     assert coordinator.last_update_success is True
     assert coordinator.data.version == Version(2, 1, 3)
     assert coordinator.data.device_type is DeviceType.MR_PURE_PRO
+    assert coordinator.readings.ph == 7.5
 
 
 async def test_coordinator_update_failed_on_connection_error(
@@ -138,5 +139,5 @@ async def test_coordinator_update_failed_on_connection_error(
     unit.fail_requests(ModbusConnectionError())
     coordinator = AquarkDataUpdateCoordinator(hass, entry, Chlorinator(unit))
 
-    with pytest.raises(UpdateFailed, match="Unable to read the model"):
+    with pytest.raises(UpdateFailed, match="Unable to read from the chlorinator"):
         await coordinator._async_update_data()

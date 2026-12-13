@@ -38,6 +38,9 @@
     "sensor": {
       "firmware_version": {
         "name": "Firmware Version"
+      },
+      "ph": {
+        "name": "pH"
       }
     }
   }
