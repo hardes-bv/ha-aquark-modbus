@@ -18,13 +18,15 @@ If you have one of the untested models above, please create an issue to report w
 The device support comes from the [aquark-modbus](https://github.com/hardes-bv/python-aquark-modbus)
 library, which Home Assistant installs from PyPI.
 
+<!-- ha-marketplace:exclude-start -->
 ## Installation
 
-Home Assistant 2026.10.2 or later: the test package this code comes from ran on 2026.10.2, and the tests run on 2026.10.3.
+Home Assistant 2026.11.0 or later: the test package this code comes from ran on 2026.11.0, and the tests run on 2026.11.0.
 
-1. In HACS, open the menu, select **Custom repositories**, and add
-   `https://github.com/hardes-bv/ha-aquark-modbus` as an **Integration**.
-2. Install **Aquark (Modbus)**, then restart Home Assistant.
+1. In Home Assistant, open the Marketplace (in Settings), click on `Add from link`, and paste
+   `https://github.com/hardes-bv/ha-aquark-modbus` as the Github link.
+2. Install **Aquark**, then restart Home Assistant.
+<!-- ha-marketplace:exclude-end -->
 
 ## Connecting the chlorinator
 
