@@ -1,8 +1,8 @@
 """Tests for the Aquark Modbus sensor platform.
 
-The firmware version sensor is the first entity the integration publishes:
-it hosts the device, so these tests also verify the device registry is
-populated from the model.
+The firmware version sensor and the pH reading sensor are the entities the
+integration publishes: they host the device, so these tests also verify the
+device registry is populated from the model.
 """
 
 from __future__ import annotations
@@ -10,10 +10,13 @@ from __future__ import annotations
 import pytest
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.device_registry import DeviceRegistry
+from modbus_connection import ModbusError
+from modbus_connection.mock import MockModbusConnection
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 from syrupy.assertion import SnapshotAssertion
 
 from custom_components.aquark_modbus.const import DOMAIN, unique_id_for
+from tests.conftest import DEFAULT_UNIT
 
 
 async def test_firmware_version_value(
@@ -36,6 +39,49 @@ async def test_firmware_version_snapshot(
     state = hass.states.get("sensor.mr_pure_pro_firmware_version")
     assert state is not None
     assert state == snapshot
+
+
+async def test_ph_value(
+    hass: HomeAssistant,
+    init_integration: MockConfigEntry,
+) -> None:
+    """The pH sensor reports the scaled reading from the input registers."""
+    state = hass.states.get("sensor.mr_pure_pro_ph")
+    assert state is not None
+    assert state.state == "7.5"
+    assert state.attributes["friendly_name"] == "Mr Pure Pro pH"
+    assert state.attributes["device_class"] == "ph"
+    assert state.attributes["state_class"] == "measurement"
+
+
+async def test_ph_snapshot(
+    hass: HomeAssistant,
+    init_integration: MockConfigEntry,
+    snapshot: SnapshotAssertion,
+) -> None:
+    """The pH sensor state matches the snapshot."""
+    state = hass.states.get("sensor.mr_pure_pro_ph")
+    assert state is not None
+    assert state == snapshot
+
+
+@pytest.fixture
+def fail_readings_block(mock_connection: MockModbusConnection) -> None:
+    """Make the readings block (input registers 0..12) refuse to answer."""
+    mock_connection.for_unit(DEFAULT_UNIT).fail_read(
+        1, ModbusError("refused"), register_type="input"
+    )
+
+
+async def test_ph_unavailable_when_read_fails(
+    hass: HomeAssistant,
+    fail_readings_block: None,
+    init_integration: MockConfigEntry,
+) -> None:
+    """When the readings block fails, the pH sensor is unavailable."""
+    state = hass.states.get("sensor.mr_pure_pro_ph")
+    assert state is not None
+    assert state.state == "unavailable"
 
 
 async def test_device_info(

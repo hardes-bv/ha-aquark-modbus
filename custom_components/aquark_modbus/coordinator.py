@@ -1,8 +1,9 @@
-"""Coordinator that reads the Aquark chlorinator's model information.
+"""Coordinator that polls the Aquark chlorinator's live readings.
 
 The integration is a thin wrapper around the ``aquark-modbus`` library, so this
-class only bridges the library's one-time model read onto Home Assistant's
-``DataUpdateCoordinator``.
+class only bridges the library's polls onto Home Assistant's
+``DataUpdateCoordinator``: the static model registers are read once, the
+readings (pH, ORP, temperatures, ...) are re-polled every update interval.
 """
 
 from __future__ import annotations
@@ -20,6 +21,7 @@ from modbus_connection import ModbusError
 
 from aquark_modbus import Chlorinator
 from aquark_modbus.model import Model
+from aquark_modbus.readings import Readings
 
 from .const import DOMAIN, UPDATE_INTERVAL
 
@@ -27,11 +29,11 @@ _LOGGER = logging.getLogger(__name__)
 
 
 class AquarkDataUpdateCoordinator(DataUpdateCoordinator[Model]):
-    """Read the device's (static) model information via the ``Chlorinator``.
+    """Poll the device's readings via the ``Chlorinator``.
 
-    The model registers are read once and never re-polled: the underlying
-    ``Chlorinator.async_ensure_setup()`` is idempotent, so later refreshes are
-    no-ops that simply return the already-decoded ``Model``.
+    The model registers are read once and never change; the readings are
+    re-polled on every refresh. The coordinator data stays the static
+    ``Model``, the live ``Readings`` are exposed via :attr:`readings`.
     """
 
     config_entry: ConfigEntry
@@ -52,11 +54,20 @@ class AquarkDataUpdateCoordinator(DataUpdateCoordinator[Model]):
         )
         self._chlorinator = chlorinator
 
+    @property
+    def readings(self) -> Readings:
+        """The latest readings polled from the chlorinator."""
+        return self._chlorinator.readings
+
     @override
     async def _async_update_data(self) -> Model:
-        """Read the model once; wrap any transport failure in ``UpdateFailed``."""
+        """Poll the readings; wrap any transport failure in ``UpdateFailed``.
+
+        Partial block failures land in the library's ``UpdateReport`` and do
+        not fail the refresh; the affected readings simply stay ``None``.
+        """
         try:
-            await self._chlorinator.async_ensure_setup()
+            await self._chlorinator.async_update_readings()
         except ModbusError as err:
-            raise UpdateFailed(f"Unable to read the model: {err}") from err
+            raise UpdateFailed(f"Unable to read from the chlorinator: {err}") from err
         return self._chlorinator.model
