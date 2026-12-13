@@ -58,9 +58,10 @@ PORT_SELECTOR = probatio.All(
     probatio.Coerce(int),
 )
 # A host selector coerces any string, so require a non-blank one explicitly.
+# Match (not Check) keeps the schema serializable for the frontend field list.
 HOST_SELECTOR = probatio.All(
     TextSelector(),
-    probatio.Check(lambda value: value.strip() != "", "Host is required"),
+    probatio.Match(r".*\S", "Host is required"),
 )
 
 STEP_TCP_DATA_SCHEMA = probatio.Schema(
