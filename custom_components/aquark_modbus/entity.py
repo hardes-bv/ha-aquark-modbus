@@ -53,11 +53,13 @@ class AquarkEntity(CoordinatorEntity[AquarkDataUpdateCoordinator], Entity):
     _attr_has_entity_name = True
 
     async def _async_write(self, write: Callable[[], Awaitable[None]]) -> None:
-        """Run a write to the device, then request a refresh.
+        """Run a write to the device, then refresh immediately.
 
         Every error the ``aquark-modbus`` library raises derives from
         ``ModbusError``; those are surfaced to the UI as a translated
-        ``HomeAssistantError``.
+        ``HomeAssistantError``. The refresh is awaited directly (not
+        debounced) because the library does not update its own cache on a
+        write, so the new value is only visible after a real poll.
         """
         try:
             await write()
@@ -67,7 +69,7 @@ class AquarkEntity(CoordinatorEntity[AquarkDataUpdateCoordinator], Entity):
                 translation_key="write_failed",
                 translation_placeholders={"error": error_detail(err)},
             ) from err
-        await self.coordinator.async_request_refresh()
+        await self.coordinator.async_refresh()
 
     @property
     @override

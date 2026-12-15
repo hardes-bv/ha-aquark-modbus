@@ -1,11 +1,13 @@
 """Number platform for the Aquark Modbus integration.
 
-Exposes the writable settings of the chlorinator as number entities,
-starting with the ideal pH setting.
+Exposes the numeric settings of the chlorinator as slider/box number
+entities, each reading its holding register and writing it back over Modbus.
 """
 
 from __future__ import annotations
 
+from collections.abc import Awaitable, Callable
+from dataclasses import dataclass
 from typing import Final, override
 
 from homeassistant.components.number import (
@@ -15,13 +17,25 @@ from homeassistant.components.number import (
     NumberMode,
 )
 from homeassistant.config_entries import ConfigEntry
+from homeassistant.const import UnitOfElectricPotential, UnitOfVolume
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
+
+from aquark_modbus.settings import Settings
 
 from .coordinator import AquarkDataUpdateCoordinator
 from .entity import AquarkEntity
 
-IDEAL_PH_SETTING: Final = NumberEntityDescription(
+
+@dataclass(kw_only=True, frozen=True)
+class SettingEntityDescription(NumberEntityDescription):
+    """A number description for a writable setting, plus how to read/write it."""
+
+    value_fn: Callable[[Settings], float | None]
+    write_fn: Callable[[Settings, float], Awaitable[None]]
+
+
+IDEAL_PH_SETTING: Final = SettingEntityDescription(
     key="ideal_ph_setting",
     translation_key="ideal_ph_setting",
     device_class=NumberDeviceClass.PH,
@@ -29,18 +43,65 @@ IDEAL_PH_SETTING: Final = NumberEntityDescription(
     native_max_value=8.0,
     native_step=0.1,
     mode=NumberMode.SLIDER,
+    value_fn=lambda settings: settings.ideal_ph_setting,
+    write_fn=lambda settings, value: settings.async_write_ideal_ph(value),
+)
+
+PARALLEL_ADDRESS_SETTING: Final = SettingEntityDescription(
+    key="parallel_address_setting",
+    translation_key="parallel_address_setting",
+    native_min_value=1,
+    native_max_value=28,
+    native_step=1,
+    mode=NumberMode.BOX,
+    value_fn=lambda settings: settings.parallel_address_setting,
+    write_fn=lambda settings, value: settings.async_write_parallel_address(int(value)),
+)
+
+IDEAL_ORP_SETTING: Final = SettingEntityDescription(
+    key="ideal_orp_settings",
+    translation_key="ideal_orp_settings",
+    native_unit_of_measurement=UnitOfElectricPotential.MILLIVOLT,
+    native_min_value=650,
+    native_max_value=800,
+    native_step=1,
+    mode=NumberMode.SLIDER,
+    value_fn=lambda settings: settings.ideal_orp_settings,
+    write_fn=lambda settings, value: settings.async_write_ideal_orp(int(value)),
+)
+
+POOL_VOLUME_SETTING: Final = SettingEntityDescription(
+    key="pool_volume_settings",
+    translation_key="pool_volume_settings",
+    device_class=NumberDeviceClass.VOLUME,
+    native_unit_of_measurement=UnitOfVolume.CUBIC_METERS,
+    native_min_value=5,
+    native_max_value=120,
+    native_step=1,
+    mode=NumberMode.SLIDER,
+    value_fn=lambda settings: settings.pool_volume_settings,
+    write_fn=lambda settings, value: settings.async_write_pool_volume(int(value)),
+)
+
+SETTING_DESCRIPTIONS: Final = (
+    IDEAL_PH_SETTING,
+    PARALLEL_ADDRESS_SETTING,
+    IDEAL_ORP_SETTING,
+    POOL_VOLUME_SETTING,
 )
 
 
-class AquarkNumber(AquarkEntity, NumberEntity):
-    """Base for the Aquark number entities, driven by a shared entity description."""
+class SettingNumber(AquarkEntity, NumberEntity):
+    """A writable numeric setting of the chlorinator."""
+
+    entity_description: SettingEntityDescription
 
     def __init__(
         self,
         coordinator: AquarkDataUpdateCoordinator,
-        description: NumberEntityDescription,
+        description: SettingEntityDescription,
     ) -> None:
-        """Initialize the number entity."""
+        """Initialize the setting number."""
         super().__init__(coordinator)
         self.entity_description = description
 
@@ -59,21 +120,17 @@ class AquarkNumber(AquarkEntity, NumberEntity):
             f":{self.entity_description.key}"
         )
 
-
-class IdealPhSettingNumber(AquarkNumber):
-    """The ideal pH setting of the chlorinator, writable over Modbus."""
-
     @property
     @override
     def native_value(self) -> float | None:
-        """The ideal pH setting, or ``None`` when the chlorinator reported none."""
-        return self.coordinator.settings.ideal_ph_setting
+        """The setting, or ``None`` when the chlorinator reported none."""
+        return self.entity_description.value_fn(self.coordinator.settings)
 
     @override
     async def async_set_native_value(self, value: float) -> None:
-        """Write the ideal pH setting [6.50..8.00] to the chlorinator."""
+        """Write the setting to the chlorinator."""
         await self._async_write(
-            lambda: self.coordinator.settings.async_write_ideal_ph(value)
+            lambda: self.entity_description.write_fn(self.coordinator.settings, value)
         )
 
 
@@ -87,6 +144,7 @@ async def async_setup_entry(
     coordinator: AquarkDataUpdateCoordinator = entry.runtime_data
     async_add_entities(
         [
-            IdealPhSettingNumber(coordinator, IDEAL_PH_SETTING),
+            SettingNumber(coordinator, description)
+            for description in SETTING_DESCRIPTIONS
         ]
     )

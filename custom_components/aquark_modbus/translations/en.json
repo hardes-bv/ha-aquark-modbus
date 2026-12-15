@@ -38,14 +38,88 @@
     "number": {
       "ideal_ph_setting": {
         "name": "Ideal pH"
+      },
+      "parallel_address_setting": {
+        "name": "Parallel Address"
+      },
+      "ideal_orp_settings": {
+        "name": "Ideal ORP"
+      },
+      "pool_volume_settings": {
+        "name": "Pool Volume"
+      }
+    },
+    "select": {
+      "operating_mode": {
+        "name": "Operating Mode",
+        "state": {
+          "shutdown": "Shutdown",
+          "auto_mode": "Auto",
+          "shock_mode": "Shock",
+          "factory_test_mode": "Factory test"
+        }
+      }
+    },
+    "switch": {
+      "timer_enable": {
+        "name": "Timer"
+      }
+    },
+    "time": {
+      "power_on_time": {
+        "name": "Power On Time"
+      },
+      "power_off_time": {
+        "name": "Power Off Time"
       }
     },
     "sensor": {
       "firmware_version": {
         "name": "Firmware Version"
       },
+      "orp": {
+        "name": "ORP"
+      },
       "ph": {
         "name": "pH"
+      },
+      "electrical_conductivity": {
+        "name": "Electrical Conductivity"
+      },
+      "pool_temperature": {
+        "name": "Pool Temperature"
+      },
+      "controller_temperature": {
+        "name": "Controller Temperature"
+      },
+      "chlorine_production": {
+        "name": "Chlorine Production"
+      },
+      "water_quality": {
+        "name": "Water Quality",
+        "state": {
+          "poor": "Poor",
+          "good": "Good",
+          "perfect": "Perfect"
+        }
+      },
+      "electrolytic_plate_specifications": {
+        "name": "Electrolytic Plate Specifications"
+      },
+      "sj": {
+        "name": "SJ"
+      },
+      "si": {
+        "name": "SI"
+      },
+      "sv": {
+        "name": "SV"
+      },
+      "electrolytic_current": {
+        "name": "Electrolytic Current"
+      },
+      "electrolytic_voltage": {
+        "name": "Electrolytic Voltage"
       }
     }
   },
