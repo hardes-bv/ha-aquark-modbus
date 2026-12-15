@@ -13,6 +13,16 @@ if TYPE_CHECKING:
     from homeassistant.components.modbus.connection import ModbusParams
 
 
+def error_detail(err: BaseException) -> str:
+    """The detail message for an error raised by the ``aquark-modbus`` library.
+
+    The library's top-level message duplicates the translated text shown in
+    the UI, so the cause (the raw transport or validation error) carries the
+    detail worth displaying.
+    """
+    return str(err.__cause__ or err)
+
+
 def create_modbus_params(data: Mapping[str, Any]) -> ModbusParams:
     """Build the Modbus connection parameters from the stored config entry data.
 

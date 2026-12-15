@@ -39,7 +39,7 @@ DEVICE_TYPE_NAMES: Final[dict[DeviceType, str]] = {
 }
 """Human-readable names for the ``DeviceType`` values."""
 
-PLATFORMS: Final[list[Platform]] = [Platform.SENSOR]
+PLATFORMS: Final[list[Platform]] = [Platform.NUMBER, Platform.SENSOR]
 
 
 def unique_id_for(data: Mapping[str, object]) -> str:

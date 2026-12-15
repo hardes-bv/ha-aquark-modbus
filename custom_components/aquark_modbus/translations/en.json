@@ -35,6 +35,11 @@
     }
   },
   "entity": {
+    "number": {
+      "ideal_ph_setting": {
+        "name": "Ideal pH"
+      }
+    },
     "sensor": {
       "firmware_version": {
         "name": "Firmware Version"
@@ -42,6 +47,11 @@
       "ph": {
         "name": "pH"
       }
+    }
+  },
+  "exceptions": {
+    "write_failed": {
+      "message": "Could not write the setting to the chlorinator: {error}"
     }
   }
 }

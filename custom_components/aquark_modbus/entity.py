@@ -8,17 +8,21 @@ model the coordinator read once at setup.
 
 from __future__ import annotations
 
+from collections.abc import Awaitable, Callable
 from typing import Final, override
 
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity import Entity
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
+from modbus_connection import ModbusError
 from semver import Version
 
 from aquark_modbus.model import Model
 
 from .const import DEVICE_TYPE_NAMES, DOMAIN
 from .coordinator import AquarkDataUpdateCoordinator
+from .helpers import error_detail
 
 MANUFACTURER: Final = "Aquark"
 """Manufacturer name for the device registry."""
@@ -47,6 +51,23 @@ class AquarkEntity(CoordinatorEntity[AquarkDataUpdateCoordinator], Entity):
     """
 
     _attr_has_entity_name = True
+
+    async def _async_write(self, write: Callable[[], Awaitable[None]]) -> None:
+        """Run a write to the device, then request a refresh.
+
+        Every error the ``aquark-modbus`` library raises derives from
+        ``ModbusError``; those are surfaced to the UI as a translated
+        ``HomeAssistantError``.
+        """
+        try:
+            await write()
+        except ModbusError as err:
+            raise HomeAssistantError(
+                translation_domain=DOMAIN,
+                translation_key="write_failed",
+                translation_placeholders={"error": error_detail(err)},
+            ) from err
+        await self.coordinator.async_request_refresh()
 
     @property
     @override
