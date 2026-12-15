@@ -11,7 +11,7 @@ connecting locally to the devices via Modbus TCP or RTU.
 | --- | --- |
 | Mr Pure | Untested |
 | Inverclear | Untested |
-| Mr Pure Pro | Untested |
+| Mr Pure Pro | **Verified** |
 
 If you have one of the untested models above, please create an issue to report whether it works or not.
 
