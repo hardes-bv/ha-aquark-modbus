@@ -1,0 +1,19 @@
+# serializer version: 1
+# name: test_ideal_ph_snapshot
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'ph',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'Mr Pure Pro Ideal pH',
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 8.0,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: 6.5,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.SLIDER: 'slider'>,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 0.1,
+    }),
+    'context': <ANY>,
+    'entity_id': 'number.mr_pure_pro_ideal_ph',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': '7.45',
+  })
+# ---
