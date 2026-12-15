@@ -49,17 +49,6 @@
         "name": "Pool Volume"
       }
     },
-    "select": {
-      "operating_mode": {
-        "name": "Operating Mode",
-        "state": {
-          "shutdown": "Shutdown",
-          "auto_mode": "Auto",
-          "shock_mode": "Shock",
-          "factory_test_mode": "Factory test"
-        }
-      }
-    },
     "switch": {
       "timer_enable": {
         "name": "Timer"

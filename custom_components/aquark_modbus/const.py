@@ -41,7 +41,6 @@ DEVICE_TYPE_NAMES: Final[dict[DeviceType, str]] = {
 
 PLATFORMS: Final[list[Platform]] = [
     Platform.NUMBER,
-    Platform.SELECT,
     Platform.SENSOR,
     Platform.SWITCH,
     Platform.TIME,
